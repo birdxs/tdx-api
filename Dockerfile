@@ -2,6 +2,9 @@
 # 使用官方镜像（如果国内拉取慢，可以配置docker daemon的registry-mirrors）
 FROM golang:1.22-alpine AS builder
 
+# 目标架构由 BuildKit 根据 --platform 注入（amd64/arm64）
+ARG TARGETARCH
+
 # 替换Alpine镜像源为阿里云
 RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 
@@ -14,7 +17,7 @@ ENV GO111MODULE=on \
     GOTOOLCHAIN=auto \
     CGO_ENABLED=0 \
     GOOS=linux \
-    GOARCH=amd64
+    GOARCH=$TARGETARCH
 
 # 复制 Go 模块文件
 COPY go.mod go.sum ./
